@@ -1,0 +1,2 @@
+embrace_gesture:
+  launch: "embrace_gesture embrace_gesture.launch.py"

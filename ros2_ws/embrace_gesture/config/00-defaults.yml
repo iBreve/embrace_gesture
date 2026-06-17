@@ -1,0 +1,39 @@
+/embrace_gesture:
+  ros__parameters:
+    # Topic carrying gesture labels produced by model_handler.
+    gesture_topic: /skill/embrace_gesture/gesture
+    # Topic used to enable/disable model_handler inference during a skill run.
+    compute_enable_topic: /skill/embrace_gesture/compute_enable
+    # Number of equal intervals used to sample frames during a request duration.
+    nb_duration_splits: 10
+
+/hand_detection:
+  ros__parameters:
+    # Camera topic used as input for gesture detection/classification.
+    camera_topic: /camera/image_raw
+    # Output topic for (multiple) detections
+    detection_topic: /skill/embrace_gesture/detections
+    # Topic used to enable/disable inference during a skill run.
+    compute_enable_topic: /skill/embrace_gesture/compute_enable
+    # parameters to mediapipe config
+    max_num_hands: 2
+    min_detection_confidence: 0.5
+    min_tracking_confidence: 0.5
+
+/hand_classification:
+  ros__parameters:
+    # Output topic for (multiple) detections
+    detection_topic: /skill/embrace_gesture/detections
+    # Class topics for normal class output and high-priority class output.
+    gesture_topic: /skill/embrace_gesture/gesture
+    high_priority_topic: /skill/embrace_gesture/priority
+    # Topic used to enable/disable inference during a skill run.
+    compute_enable_topic: /skill/embrace_gesture/compute_enable
+    # ONNX model file expected under share/embrace_gesture/models/.
+    gesture_model_name: priority.onnx
+    # The class label for the high-priority gesture.
+    high_priority_class: priority
+    # Enable FIWARE Orion-LD decision event reporting.
+    use_orion_ld: false
+    # Base URL for the Orion-LD broker when use_orion_ld is true.
+    orion_ld_url: http://localhost:1026
