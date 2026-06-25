@@ -68,6 +68,22 @@ The DDS / NGSI-LD enabler bridge configuration (DDS domain, topic allow/block li
 
 NGSI-LD reporting is optional and off by default; the skill is fully functional over ROS 2 alone.
 
+Alternatively, the `/skill/embrace_gesture/priority` topic can be bridged to Orion-LD at the DDS layer using the Vulcanexus DDS↔NGSI-LD enabler. The bridge configuration lives at `config/orionld.json` in the repository root and maps the priority topic to an `EmbraceEvent` entity. This has a different entity structure, in that only one entity is created for the skill, and the attribute is simeply whether `priorityDetected` rather than a `class`.
+
+Example bridge configuration:
+
+```json
+"ngsild": {
+  "topics": {
+    "rt/skill/embrace_gesture/priority": {
+      "entityType": "EmbraceEvent",
+      "entityId": "urn:ngsi-ld:EmbraceEvent:embrace_gesture",
+      "attribute": "priorityDetected"
+    }
+  }
+}
+```
+
 ## ROS4HRI / REP-155
 
 Hand landmarks are carried in `embrace_gesture_skill_msgs/Hand2D` using `hri_msgs/NormalizedPointOfInterest2D` for each of the 21 MediaPipe hand keypoints. Landmark indices follow the constants defined in `Hand2D.msg`.

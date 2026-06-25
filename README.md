@@ -51,9 +51,9 @@ This module is one of two reusable EMBRACE skills (`embrace_gesture` and `embrac
 
 | Target platform category | Tested on | Expected compatibility | Not supported or unknown |
 |---|---|---|---|
-| Humanoid / social robot based on Arm Cortex hardware | Screen-based agent running on RPi5 | Most RPi5-based robots (e.g. future Reachy Mini versions) or any ROS 2 robot consuming the outputs | Physical humanoid not validated |
+| Social robot based on Arm Cortex hardware | Screen-based agent running on RPi5 | Most RPi5-based robots (e.g. future Reachy Mini versions) or any ROS 2 robot consuming the outputs | Physical humanoid not validated |
 | Sensors | RGB camera (Raspberry Pi Camera v3). Resolution (H/V): 4608 × 2592 pixels | Most ROS 2 `sensor_msgs/Image` sources via topic remap | Depth/RGB-D and multi-camera fusion not used |
-| Humanoid / social robot based on x86_64 hardware | Screen-based agent running on an x86_64 device. Any ROS 2 Jazzy / Vulcanexus-capable Linux device | Most x86_64 portable machines or laptops | Wide variety of hardware landscape |
+| Social robot based on x86_64 hardware | Screen-based agent running on an x86_64 device. Any ROS 2 Jazzy / Vulcanexus-capable Linux device | Most x86_64 portable machines or laptops | Wide variety of hardware landscape |
 | Sensors | Standard laptop cameras (e.g. Chicony Electronics ACER QHD user-facing camera). Resolution (H/V): 2560 × 1440 pixels | Most standard RGB cameras via ROS 2 `sensor_msgs/Image` topic remap | Depth/RGB-D and multi-camera fusion not used |
 | Simulation | Mock / recorded image topic + bundled model | RViz / any ROS 2 image source | No 3D simulator used |
 
@@ -136,7 +136,19 @@ Action endpoint: `/skill/embrace_gesture`
 
 Unlike the hello world (which only proves installation), the basic demo runs the full path end-to-end.
 
-1. Launch the skill, remapping the camera topic to a live or recorded image stream:
+1. Provide a camera image stream. From the repository root, you can use the bundled example rosbag (publishes `/camera/image_raw`, which matches the default `camera_topic`):
+
+   ```bash
+   ros2 bag play ./examples/embrace_gesture
+   ```
+
+   In a second terminal, launch the skill. When using the bundled rosbag, the default `camera_topic` is already correct:
+
+   ```bash
+   ros2 launch embrace_gesture embrace_gesture.launch.py
+   ```
+
+   For a live camera, remap `camera_topic` as needed:
 
    ```bash
    ros2 launch embrace_gesture embrace_gesture.launch.py \
@@ -253,6 +265,48 @@ Hand detections are indexed per frame by position in the `Hand2DArray` message. 
 
 The skill, hand detection, and hand classification nodes publish on `/diagnostics` (`diagnostic_msgs/DiagnosticArray`), reporting lifecycle state, compatible with standard ROS 2 monitoring tooling.
 
+Example output from `ros2 topic echo /diagnostics` with both nodes active:
+
+```yaml
+---
+header:
+  stamp:
+    sec: 1782296499
+    nanosec: 291929513
+  frame_id: ''
+status:
+- level: "\0"
+  name: /skill/embrace_gesture/embrace_hand_detection
+  message: embrace_gesture model handler is running
+  hardware_id: ''
+  values:
+  - key: Module name
+    value: embrace_gesture
+  - key: Current lifecycle state
+    value: active
+  - key: Compute enabled
+    value: 'False'
+---
+header:
+  stamp:
+    sec: 1782296500
+    nanosec: 74099379
+  frame_id: ''
+status:
+- level: "\0"
+  name: /skill/embrace_gesture/embrace_hand_classification
+  message: embrace_gesture model handler is running
+  hardware_id: ''
+  values:
+  - key: Module name
+    value: embrace_gesture
+  - key: Current lifecycle state
+    value: active
+  - key: Compute enabled
+    value: 'False'
+---
+```
+
 ## Customising the Classifier
 
 The `predict()` method in `hand_classification.py` is the primary integration point for third-party adaptation: define your gesture rules or custom model preprocessing there without changing the skill infrastructure. The default implementation preprocesses hand landmarks and runs the ONNX model, returning its output as a string label.
@@ -331,6 +385,22 @@ Example `EmbraceEvent` payload:
   "@context": [
     "https://uri.etsi.org/ngsi-ld/v1/ngsi-ld-core-context.jsonld"
   ]
+}
+```
+
+Alternatively, the `/skill/embrace_gesture/priority` topic can be bridged to Orion-LD at the DDS layer using the Vulcanexus DDS↔NGSI-LD enabler. The bridge configuration lives at `config/orionld.json` in the repository root and maps the priority topic to an `EmbraceEvent` entity. This has a different entity structure, in that only one entity is created for the skill, and the attribute is simeply whether `priorityDetected` rather than a `class`.
+
+Example bridge configuration:
+
+```json
+"ngsild": {
+  "topics": {
+    "rt/skill/embrace_gesture/priority": {
+      "entityType": "EmbraceEvent",
+      "entityId": "urn:ngsi-ld:EmbraceEvent:embrace_gesture",
+      "attribute": "priorityDetected"
+    }
+  }
 }
 ```
 
