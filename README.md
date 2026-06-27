@@ -167,7 +167,7 @@ Unlike the hello world (which only proves installation), the basic demo runs the
 
 3. **Expected output:** per-frame hand landmarks on `/skill/embrace_gesture/detections`, gesture labels on `/skill/embrace_gesture/gesture`, a `True` on `/skill/embrace_gesture/priority` while the high-priority class is observed, and an action result with `found=true` if the class ratio exceeds the requested threshold within the window. With `use_orion_ld:=true`, an `EmbraceEvent` entity also appears in the Orion-LD broker.
 
-Demo video: **[TO COMPLETE: demo video URL — new recording to be added]**. Screenshots: see `media/screenshots/`.
+Demo video: see [this Google Drive link](https://drive.google.com/file/d/1k8GugIRRUCFAevYjLdZ57-pVEpsdQvGW/view?usp=sharing). Screenshots: see `media/`.
 
 **Troubleshooting:** if detections are sparse, lower `min_detection_confidence` / `min_tracking_confidence` and ensure the hand is fully visible; verify lifecycle state via `/diagnostics`.
 
